@@ -1,0 +1,6 @@
+node_modules/
+playlist.m3u
+.DS_Store
+*.log
+.gemini/
+.system_generated/

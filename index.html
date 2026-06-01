@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Premium IPTV Web Viewer</title>
+  
+  <!-- Modern Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Styling Sheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- App Header -->
+  <header>
+    <h1>IPTV STREAM PLAYER</h1>
+    <p>Stream directly on your iPhone. Detach audio for background play.</p>
+  </header>
+
+  <!-- Core Layout Structure -->
+  <main>
+    
+    <!-- Link Input Card -->
+    <section class="glass-card">
+      <div class="input-group">
+        <span class="input-label">IPTV Stream Link</span>
+        <div class="url-input-wrapper">
+          <input type="text" id="stream-url" placeholder="Paste http://... stream URL here" autocomplete="off" spellcheck="false">
+          <button id="paste-btn" class="paste-btn" title="Paste from clipboard">📋</button>
+        </div>
+      </div>
+      
+      <!-- Smart Xtream-to-HLS Suggestion Banner -->
+      <div id="suggestion-banner" class="suggestion-banner">
+        <div class="suggestion-text" id="suggestion-text">
+          💡 Raw Xtream Codes TS URL detected. We recommend playing in HLS (.m3u8) format.
+        </div>
+        <div class="suggestion-actions">
+          <button id="btn-apply-suggestion" class="btn-sm btn-apply">Apply</button>
+          <button id="btn-dismiss-suggestion" class="btn-sm btn-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+      <!-- Option controls (Proxy / Play actions) -->
+      <div class="proxy-toggle-container">
+        <div class="proxy-label-group">
+          <span class="proxy-title">CORS Stream Proxy</span>
+          <span class="proxy-desc">Bypass restrictive IPTV stream firewalls</span>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="proxy-toggle" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="play-controls">
+        <button id="btn-play" class="btn-primary">▶ PLAY STREAM</button>
+        <button id="btn-save-favorite" class="btn-secondary">★ FAVORITE</button>
+      </div>
+    </section>
+
+    <!-- Interactive Media Player Card -->
+    <section id="player-container" class="glass-card player-container">
+      <span class="input-label">Active Viewer</span>
+      
+      <div class="media-viewport-wrapper">
+        <!-- Native Video Element -->
+        <video id="video-player" playsinline x-webkit-airplay="allow"></video>
+        
+        <!-- Audio Only Background Backdrop Overlay -->
+        <div id="audio-only-backdrop" class="audio-only-backdrop">
+          <div class="audio-only-icon">📻</div>
+          <div class="audio-only-title">Background Audio Mode Enabled</div>
+          <div class="audio-only-subtitle">You can lock your iPhone now. Use lock screen control to play/pause.</div>
+        </div>
+      </div>
+
+      <!-- Custom Elegant Controls -->
+      <div class="player-controls-bar">
+        <button id="btn-play-pause" class="btn-ctrl" title="Play/Pause">⏸</button>
+        <button id="btn-pip" class="btn-ctrl" title="Picture-in-Picture">📺 Detach</button>
+        <button id="btn-fullscreen" class="btn-ctrl" title="Fullscreen">⛶ Fullscreen</button>
+        <button id="btn-audio-toggle" class="btn-ctrl" title="Background Audio Only">📻 Keep Audio</button>
+        <button id="btn-stop" class="btn-ctrl" style="color: var(--error);" title="Stop Player">⏹ Stop</button>
+      </div>
+    </section>
+
+    <!-- M3U Playlist Downloader & Channels Search Card -->
+    <section class="glass-card">
+      <div class="section-header" style="margin-bottom: 12px;">
+        <span class="input-label">M3U Playlist Downloader</span>
+      </div>
+      
+      <div class="input-group" style="gap: 8px; margin-bottom: 12px;">
+        <div class="url-input-wrapper">
+          <input type="text" id="m3u-url-input" placeholder="Enter M3U Playlist URL or Autobuild" autocomplete="off" spellcheck="false">
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <button id="btn-autobuild-m3u" class="btn-secondary" style="padding: 10px; font-size: 0.85rem; border-radius: var(--radius-sm);">🔨 Autobuild M3U</button>
+          <button id="btn-download-m3u" class="btn-primary" style="padding: 10px; font-size: 0.85rem; border-radius: var(--radius-sm); box-shadow: none;">📥 Download M3U</button>
+        </div>
+      </div>
+
+      <!-- Download & Parsing Progress Slider -->
+      <div id="playlist-progress-container" style="display: none; margin-bottom: 16px; animation: fadeIn 0.3s ease;">
+        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px;">
+          <span id="playlist-progress-label">Downloading Playlist...</span>
+          <span id="playlist-progress-percent">0%</span>
+        </div>
+        <div class="progress-bar-container">
+          <div id="playlist-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <!-- Live Channel Search Area -->
+      <div class="input-group" style="margin-top: 8px;">
+        <span class="input-label">Search Playlist Channels</span>
+        <input type="text" id="playlist-search-input" placeholder="🔍 Search channels by keyword (e.g. HBO, Sport)..." disabled autocomplete="off">
+      </div>
+
+      <div id="playlist-search-results" class="history-list" style="margin-top: 12px; max-height: 250px;">
+        <div id="playlist-search-empty" class="empty-state">No playlist loaded. Please download an M3U playlist first.</div>
+      </div>
+    </section>
+
+    <!-- History / Favorites Card -->
+    <section class="glass-card history-section">
+      <div class="section-header">
+        <span class="input-label">Saved Channels & History</span>
+      </div>
+      <div id="history-list" class="history-list">
+        <!-- Javascript renders history/favorites list items dynamically -->
+        <div class="empty-state">No stream history yet.</div>
+      </div>
+    </section>
+
+    <!-- Troubleshooting Console Log -->
+    <section class="glass-card status-section">
+      <span class="input-label">Status Monitor</span>
+      <div id="status-console" class="status-console">
+        <!-- System messages will stream here -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- App Main Controller Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
